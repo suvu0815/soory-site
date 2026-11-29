@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I'm So Sorry ❤️</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffd6e7, #ffeef5, #fff6f9);
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .card {
+      background: #ffffff;
+      max-width: 440px;
+      width: 100%;
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(255, 77, 136, 0.18);
+      position: relative;
+    }
+
+    .heart {
+      font-size: 56px;
+      animation: pulse 1.3s infinite;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
+    h1 {
+      color: #e63973;
+      font-size: 26px;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: #444;
+      font-size: 16px;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative;
+      min-height: 52px;
+    }
+
+    button {
+      border: none;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    #forgiveBtn {
+      background: #ff4d88;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(255, 77, 136, 0.35);
+    }
+
+    #forgiveBtn:hover {
+      background: #e63973;
+      transform: scale(1.05);
+    }
+
+    #stillMadBtn {
+      background: #f1f3f5;
+      color: #555;
+      position: relative;
+    }
+
+    .message-box {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #fff0f6;
+      color: #b51753;
+      font-weight: 500;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="heart">🥺❤️</div>
+    <h1>সরি, জান!</h1>
+    <p>
+      khepu আমি সত্যিই খুব দুঃখিত। আমার কোনো কথায় বা কাজে যদি তোমার মন খারাপ হয়ে থাকে, প্লিজ মাফ করে দাও। তুমি রাগ করলে আমার কিছুই ভালো লাগে না।, siku ke maaf kore dao r ha eta sudhu tomar jonno banalam 
+    </p>
+
+    <div class="buttons">
+      <button id="forgiveBtn">মাফ করে দিলাম ❤️</button>
+      <button id="stillMadBtn">এখনো রাগ আছে 😤</button>
+    </div>
+
+    <div class="message-box" id="replyBox"></div>
+  </div>
+
+  <script>
+    const forgiveBtn = document.getElementById("forgiveBtn");
+    const stillMadBtn = document.getElementById("stillMadBtn");
+    const replyBox = document.getElementById("replyBox");
+
+    let madClicks = 0;
+    const madTexts = [
+      "আরে ধুর! এই বাটনে চাপ দিচ্ছো কেন? 😅",
+      "প্লিজ আর রাগ করো না তো 🥺",
+      "একটা চকলেট বা আইসক্রিম খাওয়াবো, এবার মাফ করো! 🍫",
+      "বাটনটা পালাচ্ছে দেখো, এবার লাল বাটনটা চেপে দাও ❤️"
+    ];
+
+    async function sendChoice(choice) {
+      try {
+        await fetch("/api/response", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            choice: choice,
+            mad_clicks: madClicks
+          })
+        });
+      } catch (err) {
+        console.error("Could not save response:", err);
+      }
+    }
+
+    stillMadBtn.addEventListener("mouseover", moveButton);
+    stillMadBtn.addEventListener("click", () => {
+      madClicks++;
+      replyBox.style.display = "block";
+      replyBox.textContent = madTexts[(madClicks - 1) % madTexts.length];
+      moveButton();
+      sendChoice("still_mad");
+    });
+
+    function moveButton() {
+      const x = Math.floor(Math.random() * 140) - 70;
+      const y = Math.floor(Math.random() * 80) - 40;
+      stillMadBtn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    forgiveBtn.addEventListener("click", () => {
+      stillMadBtn.style.display = "none";
+      replyBox.style.display = "block";
+      replyBox.innerHTML = "ইয়ে! থ্যাঙ্ক ইউ সো মাচ ❤️ এরপর থেকে আর এমন ভুল হবে না, প্রমিজ!";
+      sendChoice("forgiven");
+    });
+  </script>
+</body>
+</html>
